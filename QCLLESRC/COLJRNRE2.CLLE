@@ -1,0 +1,64 @@
+
+/*MIT License                                                                 */
+
+/*Copyright (c) 2026 John Erps                                                */
+
+/*Permission is hereby granted, free of charge, to any person obtaining a copy*/
+/*of this software and associated documentation files (the "Software"), to    */
+/*deal in the Software without restriction, including without limitation the  */
+/*rigths to use, copy, modify, merge, publish, distribute, sublicense, and/or */
+/*sell copies of the Software, and to permit persons to whom the Software is  */
+/*furnished to do so, subject to the following conditions:                    */
+
+/*The above copyright notice and this permission notice shall be included in  */
+/*all copies or substantial portions of the Software.                         */
+
+/*THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR  */
+/*IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,    */
+/*FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE */
+/*AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER      */
+/*LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING     */
+/*FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS*/
+/*IN THE SOFTWARE.                                                            */
+
+
+             PGM        PARM(&FILE &LIB &NAMES1 &NAMES2 &NAMES3)
+             DCL        VAR(&FILE) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&LIB) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&RECLEN) TYPE(*DEC) LEN(5 0)
+             DCL        VAR(&NAMES1) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NAMES2) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NAMES3) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&P) TYPE(*INT)
+
+             DCLF       FILE(QTEMP/COLJRNRE2A)
+
+             CHGVAR     VAR(&NAMES1) VALUE(' ')
+             CHGVAR     VAR(&NAMES2) VALUE(' ')
+             CHGVAR     VAR(&NAMES3) VALUE(' ')
+
+             DLTF       FILE(QTEMP/COLJRNRE2A)
+             MONMSG     MSGID(CPF0000)
+
+             DSPFFD     FILE(&LIB/&FILE) OUTPUT(*OUTFILE) +
+                          OUTFILE(QTEMP/COLJRNRE2A)
+             MONMSG     MSGID(CPF0000)
+
+             CHGVAR     VAR(&P) VALUE(0)
+ AGAIN:      RCVF
+             MONMSG     MSGID(CPF0864) EXEC(GOTO CMDLBL(END))
+             CHGVAR     VAR(&NAMES1) VALUE(&NAMES1 *TCAT ',' *BCAT +
+                          &WHFLDE)
+             CHGVAR     VAR(&NAMES2) VALUE(&NAMES2 *TCAT ',' *BCAT +
+                          'B.' *CAT &WHFLDE)
+             IF         COND(&P *EQ 0) THEN(CHGVAR VAR(&NAMES3) +
+                          VALUE(&WHFLDE))
+             ELSE       CMD(CHGVAR VAR(&NAMES3) VALUE(%SST(&NAMES3 1 +
+                          &P) *CAT &WHFLDE))
+             CHGVAR     VAR(&P) VALUE(&P + 10)
+             GOTO       CMDLBL(AGAIN)
+
+ END:
+             ENDPGM
+
+

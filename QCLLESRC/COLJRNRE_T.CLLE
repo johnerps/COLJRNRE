@@ -1,0 +1,115 @@
+
+/*MIT License                                                                 */
+
+/*Copyright (c) 2026 John Erps                                                */
+
+/*Permission is hereby granted, free of charge, to any person obtaining a copy*/
+/*of this software and associated documentation files (the "Software"), to    */
+/*deal in the Software without restriction, including without limitation the  */
+/*rigths to use, copy, modify, merge, publish, distribute, sublicense, and/or */
+/*sell copies of the Software, and to permit persons to whom the Software is  */
+/*furnished to do so, subject to the following conditions:                    */
+
+/*The above copyright notice and this permission notice shall be included in  */
+/*all copies or substantial portions of the Software.                         */
+
+/*THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR  */
+/*IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,    */
+/*FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE */
+/*AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER      */
+/*LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING     */
+/*FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS*/
+/*IN THE SOFTWARE.                                                            */
+
+
+             PGM        PARM(&LIB)
+             DCL        VAR(&LIB) TYPE(*CHAR) LEN(10)
+
+             DCL        VAR(&SQL) TYPE(*CHAR) LEN(1000)
+
+             CHGJOB     INQMSGRPY(*DFT)
+
+             ENDJRNPF   FILE(&LIB/COLJRNRE_T) JRN(&LIB/COLJRNRE_T)
+             MONMSG     MSGID(CPF0000)
+             DLTJRN     JRN(&LIB/COLJRNRE_T)
+             MONMSG     MSGID(CPF0000)
+             DLTJRNRCV  JRNRCV(&LIB/COLJRNRE_T)
+             MONMSG     MSGID(CPF0000)
+
+             CHGVAR     VAR(&SQL) VALUE('drop table' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('create table' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T (CUST_ID integer not +
+                          null generated always as identity (start +
+                          with 1 increment by 1), CUST_CODE char(5) +
+                          not null, CUST_NAME varchar(50) not null, +
+                          CR_LIMIT decimal(11, 2), IS_ACTIVE +
+                          char(1) not null default ''Y'', +
+                          BIRTH_DATE date, LASTORD_TS timestamp, +
+                          BALANCE decimal(13, 2) not null default +
+                          0.00, NOTES varchar(200), CREATED_TS +
+                          timestamp not null default +
+                          current_timestamp, constraint +
+                          COLJRNRE_T_PK primary key (CUST_ID))')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CRTJRNRCV  JRNRCV(&LIB/COLJRNRE_T) TEXT('Cmd COLJRNRE - +
+                          Test')
+             CRTJRN     JRN(&LIB/COLJRNRE_T) JRNRCV(&LIB/COLJRNRE_T) +
+                          MNGRCV(*SYSTEM) DLTRCV(*NO) TEXT('Cmd +
+                          COLJRNRE - Test')
+             STRJRNPF   FILE(&LIB/COLJRNRE_T) JRN(&LIB/COLJRNRE_T) +
+                          IMAGES(*BOTH) OMTJRNE(*NONE)
+
+             CHGVAR     VAR(&SQL) VALUE('insert into' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T (CUST_CODE, CUST_NAME, +
+                          CR_LIMIT, BIRTH_DATE, LASTORD_TS, +
+                          BALANCE, NOTES) values(''C0001'', ''Acme +
+                          Corporation'', 10000.00, ''1985-03-15'', +
+                          current_timestamp, 250.75, ''Premier +
+                          account, handles large order'')')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('insert into' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T (CUST_CODE, +
+                          CUST_NAME)  values(''C0002'', ''John Doe'')')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('insert into' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T (CUST_CODE, CUST_NAME, +
+                          IS_ACTIVE, BALANCE, NOTES) +
+                          values(''C0003'', ''Old Supplier BV'', +
+                          ''N'', 0.00, ''Account closed 2024'')')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('update' *BCAT &LIB *TCAT +
+                          '.COLJRNRE_T set CR_LIMIT = 15000.00, +
+                          BALANCE = 875.50, LASTORD_TS = +
+                          current_timestamp, NOTES = ''Credit limit +
+                          raised after review'' where CUST_CODE = +
+                          ''C0001''')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('update' *BCAT &LIB *TCAT +
+                          '.COLJRNRE_T set NOTES = NULL, BIRTH_DATE +
+                          = NULL where CUST_CODE = ''C0001''')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('update' *BCAT &LIB *TCAT +
+                          '.COLJRNRE_T set IS_ACTIVE = ''N'', +
+                          CR_LIMIT = 0.00 where CUST_CODE = ''C0001''')
+             CALLSUBR   SUBR(EXECSQL)
+
+             CHGVAR     VAR(&SQL) VALUE('delete from' *BCAT &LIB +
+                          *TCAT '.COLJRNRE_T where CUST_CODE = +
+                          ''C0003''')
+             CALLSUBR   SUBR(EXECSQL)
+
+             SUBR       SUBR(EXECSQL)
+             RUNSQL     SQL(&SQL) COMMIT(*NC)
+             MONMSG     MSGID(SQL9010)
+             ENDSUBR
+
+             ENDPGM

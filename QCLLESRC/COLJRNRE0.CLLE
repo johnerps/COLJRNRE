@@ -1,0 +1,250 @@
+
+/*MIT License                                                                 */
+
+/*Copyright (c) 2026 John Erps                                                */
+
+/*Permission is hereby granted, free of charge, to any person obtaining a copy*/
+/*of this software and associated documentation files (the "Software"), to    */
+/*deal in the Software without restriction, including without limitation the  */
+/*rigths to use, copy, modify, merge, publish, distribute, sublicense, and/or */
+/*sell copies of the Software, and to permit persons to whom the Software is  */
+/*furnished to do so, subject to the following conditions:                    */
+
+/*The above copyright notice and this permission notice shall be included in  */
+/*all copies or substantial portions of the Software.                         */
+
+/*THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR  */
+/*IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,    */
+/*FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE */
+/*AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER      */
+/*LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING     */
+/*FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS*/
+/*IN THE SOFTWARE.                                                            */
+
+
+             PGM        PARM(&OUTFILE &FILE &FROMDT &TODT &JRN +
+                          &INCLESD &JOB &PGM &USRPRF)
+             DCL        VAR(&OUTFILE) TYPE(*CHAR) LEN(20)
+             DCL        VAR(&OUTFILENM) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&OUTFILE 1)
+             DCL        VAR(&OUTFILELB) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&OUTFILE 11)
+             DCL        VAR(&FILE) TYPE(*CHAR) LEN(32)
+             DCL        VAR(&FILENAME) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&FILE 3)
+             DCL        VAR(&FILELIB0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&FILE 13)
+             DCL        VAR(&FILEMBR) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&FILE 23)
+             DCL        VAR(&FROMDT) TYPE(*CHAR) LEN(15)
+             DCL        VAR(&FROMDATE0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(7) DEFVAR(&FROMDT 3)
+             DCL        VAR(&FROMTIME) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(6) DEFVAR(&FROMDT 10)
+             DCL        VAR(&TODT) TYPE(*CHAR) LEN(15)
+             DCL        VAR(&TODATE0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(7) DEFVAR(&TODT 3)
+             DCL        VAR(&TOTIME) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(6) DEFVAR(&TODT 10)
+             DCL        VAR(&JRN) TYPE(*CHAR) LEN(20)
+             DCL        VAR(&JRNNAME0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&JRN 1)
+             DCL        VAR(&JRNLIB0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&JRN 11)
+             DCL        VAR(&INCLESD) TYPE(*CHAR) LEN(4)
+             DCL        VAR(&JOB) TYPE(*CHAR) LEN(26)
+             DCL        VAR(&JOBNAME) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&JOB 1)
+             DCL        VAR(&JOBUSER0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(10) DEFVAR(&JOB 11)
+             DCL        VAR(&JOBNUM0) TYPE(*CHAR) STG(*DEFINED) +
+                          LEN(6) DEFVAR(&JOB 21)
+             DCL        VAR(&PGM) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&USRPRF) TYPE(*CHAR) LEN(10)
+
+             DCL        VAR(&FILELIB) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&FROMDATE) TYPE(*CHAR) LEN(8)
+             DCL        VAR(&TODATE) TYPE(*CHAR) LEN(8)
+             DCL        VAR(&JRNNAME) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&JRNLIB) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&JRNNAME1) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&JRNLIB1) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&JOBUSER) TYPE(*CHAR) LEN(10)
+             DCL        VAR(&JOBNUM) TYPE(*CHAR) LEN(6)
+             DCL        VAR(&JOBDATFMT) TYPE(*CHAR) LEN(4)
+             DCL        VAR(&MSGID) TYPE(*CHAR) LEN(7)
+             DCL        VAR(&MSGDTA) TYPE(*CHAR) LEN(256)
+             DCL        VAR(&SQL) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NUMREC) TYPE(*DEC) LEN(10 0)
+             DCL        VAR(&RECLEN) TYPE(*DEC) LEN(5 0)
+             DCL        VAR(&NAMES1) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NAMES2) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NAMES3) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&NAMES4) TYPE(*CHAR) LEN(5000)
+             DCL        VAR(&FLAG) TYPE(*LGL)
+             DCL        VAR(&P) TYPE(*INT)
+
+             MONMSG     MSGID(CPF0000 MCH0000) EXEC(GOTO CMDLBL(ERROR))
+
+             DLTF       FILE(QTEMP/COLJRNRE0A)
+             MONMSG     MSGID(CPF0000)
+             DLTF       FILE(QTEMP/COLJRNRE0B)
+             MONMSG     MSGID(CPF0000)
+
+             RTVJOBA    DATFMT(&JOBDATFMT)
+
+             RTVOBJD    OBJ(&FILELIB0/&FILENAME) OBJTYPE(*FILE) +
+                          RTNLIB(&FILELIB)
+
+             CVTDAT     DATE(&FROMDATE0) TOVAR(&FROMDATE) +
+                          FROMFMT(*CYMD)
+             CVTDAT     DATE(&TODATE0) TOVAR(&TODATE) FROMFMT(*CYMD)
+
+             CHGVAR     VAR(&JOBUSER) VALUE(' ')
+             CHGVAR     VAR(&JOBNUM) VALUE(' ')
+             IF         COND(&JOBNAME *NE *ALL) THEN(DO)
+             CHGVAR     VAR(&JOBUSER) VALUE(&JOBUSER0)
+             CHGVAR     VAR(&JOBNUM) VALUE(&JOBNUM0)
+             ENDDO
+
+             IF         COND(&JOBNAME *EQ ' ' *OR &JOBNAME *NE *ALL +
+                          *AND (&JOBUSER *EQ ' ' *OR &JOBNUM *EQ ' +
+                          ')) THEN(SNDPGMMSG MSGID(CPF9897) +
+                          MSGF(QCPFMSG) MSGDTA('Invalid job id: ' +
+                          *CAT &JOBNUM *TCAT '/' *CAT &JOBUSER +
+                          *TCAT '/' *CAT &JOBNAME) MSGTYPE(*ESCAPE))
+
+             IF         COND(&OUTFILELB *EQ ' ') THEN(SNDPGMMSG +
+                          MSGID(CPF9897) MSGF(QCPFMSG) +
+                          MSGDTA('Output file library can not be +
+                          blanks.') MSGTYPE(*ESCAPE))
+             DLTF       FILE(&OUTFILELB/&OUTFILENM)
+             MONMSG     MSGID(CPF0000)
+             CHGVAR     VAR(&FLAG) VALUE('0')
+             CHKOBJ     OBJ(&OUTFILELB/&OUTFILENM) OBJTYPE(*FILE)
+             MONMSG     MSGID(CPF9801) EXEC(CHGVAR VAR(&FLAG) +
+                          VALUE('1'))
+             IF         COND(*NOT &FLAG) THEN(SNDPGMMSG +
+                          MSGID(CPF9897) MSGF(QCPFMSG) +
+                          MSGDTA('File' *BCAT &OUTFILELB *TCAT '/' +
+                          *CAT &OUTFILENM *BCAT 'could not be +
+                          replaced.'))
+
+             CALL       PGM(COLJRNRE1) PARM((&FILENAME) (&FILELIB) +
+                          (&RECLEN) (&JRNNAME1) (&JRNLIB1))
+             DLTF       FILE(QTEMP/COLJRNRE1A)
+
+             IF         COND(&JRNNAME0 *EQ *FILE) THEN(DO)
+             IF         COND(&JRNNAME1 *EQ ' ' *OR &JRNLIB1 *EQ ' ') +
+                          THEN(SNDPGMMSG MSGID(CPF9897) +
+                          MSGF(QCPFMSG) MSGDTA('The file has no +
+                          current journal.') MSGTYPE(*ESCAPE))
+             CHGVAR     VAR(&JRNNAME) VALUE(&JRNNAME1)
+             CHGVAR     VAR(&JRNLIB) VALUE(&JRNLIB1)
+             ENDDO
+             ELSE       CMD(DO)
+             CHGVAR     VAR(&JRNNAME) VALUE(&JRNNAME0)
+             CHGVAR     VAR(&JRNLIB) VALUE(&JRNLIB0)
+             ENDDO
+
+             SNDPGMMSG  MSGID(CPF9897) MSGF(QCPFMSG) MSGDTA('Reading +
+                          journal' *BCAT &JRNLIB *TCAT '/' *CAT +
+                          &JRNNAME *BCAT '. . .') TOPGMQ(*EXT) +
+                          MSGTYPE(*STATUS)
+
+             IF         COND(&JOBNAME *EQ *ALL) THEN(DO)
+             DSPJRN     JRN(&JRNLIB/&JRNNAME) +
+                          FILE((&FILELIB/&FILENAME &FILEMBR)) +
+                          RCVRNG(*CURCHAIN) FROMTIME(&FROMDATE +
+                          &FROMTIME) TOTIME(&TODATE &TOTIME) +
+                          ENTTYP(*RCD) JOB(*ALL) PGM(&PGM) +
+                          USRPRF(&USRPRF) OUTPUT(*OUTFILE) +
+                          OUTFILFMT(*TYPE3) +
+                          OUTFILE(QTEMP/COLJRNRE0A) +
+                          ENTDTALEN(&RECLEN) NULLINDLEN(500)
+             MONMSG     MSGID(CPF7062)
+             ENDDO
+             ELSE       CMD(DO)
+             DSPJRN     JRN(&JRNLIB/&JRNNAME) +
+                          FILE((&FILELIB/&FILENAME &FILEMBR)) +
+                          RCVRNG(*CURCHAIN) FROMTIME(&FROMDATE +
+                          &FROMTIME) TOTIME(&TODATE &TOTIME) +
+                          ENTTYP(*RCD) +
+                          JOB(&JOBNUM/&JOBUSER/&JOBNAME) PGM(&PGM) +
+                          USRPRF(&USRPRF) OUTPUT(*OUTFILE) +
+                          OUTFILFMT(*TYPE3) +
+                          OUTFILE(QTEMP/COLJRNRE0A) +
+                          ENTDTALEN(&RECLEN) NULLINDLEN(500)
+             MONMSG     MSGID(CPF7062)
+             ENDDO
+
+             RTVMBRD    FILE(QTEMP/COLJRNRE0A) NBRCURRCD(&NUMREC)
+             IF         COND(&NUMREC *EQ 0) THEN(SNDPGMMSG MSG('No +
+                          records found in journal.') MSGTYPE(*INFO))
+
+             CALL       PGM(COLJRNRE2) PARM((&FILENAME) (&FILELIB) +
+                          (&NAMES1) (&NAMES2) (&NAMES3))
+             DLTF       FILE(QTEMP/COLJRNRE2A)
+             MONMSG     MSGID(CPF0000)
+             CHGVAR     VAR(&SQL) VALUE('CREATE TABLE' *BCAT +
+                          &OUTFILELB *TCAT '/' *CAT &OUTFILENM +
+                          *BCAT '(XJOSEQN, XJOCODE, XJOENTT, +
+                          XJOTSTP, XJOJOB, XJOUSER, XJONBR, XJOPGM, +
+                          XJOOBJ, XJOLIB, XJOMBR, XJOCTRR, XJOCCID, +
+                          XJOUSPF, XJOSYNM')
+             IF         COND(&INCLESD *EQ *YES) THEN(CHGVAR +
+                          VAR(&SQL) VALUE(&SQL *TCAT ',  XJOESD'))
+             CHGVAR     VAR(&SQL) VALUE(&SQL *BCAT &NAMES1 *TCAT ') +
+                          AS (SELECT A.JOSEQN, A.JOCODE, A.JOENTT, +
+                          A.JOTSTP, A.JOJOB, A.JOUSER, A.JONBR, +
+                          A.JOPGM, A.JOOBJ, A.JOLIB, A.JOMBR, +
+                          A.JOCTRR, A.JOCCID, A.JOUSPF, A.JOSYNM')
+             IF         COND(&INCLESD *EQ *YES) THEN(CHGVAR +
+                          VAR(&SQL) VALUE(&SQL *TCAT ', A.JOESD'))
+             CHGVAR     VAR(&SQL) VALUE(&SQL *TCAT &NAMES2 *BCAT +
+                          'FROM QTEMP/COLJRNRE0A A,' *BCAT &FILELIB +
+                          *TCAT '/' *CAT &FILENAME *TCAT ' B) WITH +
+                          NO DATA')
+             RUNSQL     SQL(&SQL) COMMIT(*NONE)
+
+             CRTPF      FILE(QTEMP/COLJRNRE0B) RCDLEN(20)
+             OVRDBF     FILE(INPUT) TOFILE(QTEMP/COLJRNRE0A)
+             OVRDBF     FILE(OUTPUT) TOFILE(&OUTFILELB/&OUTFILENM)
+             OVRDBF     FILE(NULLVALS) TOFILE(QTEMP/COLJRNRE0B)
+             CALL       PGM(COLJRNRE3) PARM((&INCLESD) (&RECLEN) +
+                          (&NAMES3) (&NAMES4))
+             DLTOVR     FILE(INPUT OUTPUT NULLVALS)
+
+             CHGVAR     VAR(&P) VALUE(1)
+ NULLFLD:    IF         COND(&P *LE 491 *AND %SST(&NAMES4 &P 10) *NE +
+                          ' ') THEN(DO)
+             CHGVAR     VAR(&SQL) VALUE('UPDATE' *BCAT &OUTFILELB +
+                          *TCAT '/' *CAT &OUTFILENM *BCAT 'SET' +
+                          *BCAT %SST(&NAMES4 &P 10) *BCAT '= NULL +
+                          WHERE XJOSEQN IN (SELECT +
+                          BIGINT(SUBSTR(A.COLJRNRE0B, 1, 10)) FROM +
+                          QTEMP/COLJRNRE0B A WHERE +
+                          SUBSTR(A.COLJRNRE0B, 11, 10) = ''' *CAT +
+                          %SST(&NAMES4 &P 10) *TCAT ''')')
+             RUNSQL     SQL(&SQL) COMMIT(*NONE)
+             CHGVAR     VAR(&P) VALUE(&P + 10)
+             GOTO       CMDLBL(NULLFLD)
+             ENDDO
+
+             GOTO       CMDLBL(EXIT)
+
+ ERROR:      RCVMSG     MSGTYPE(*EXCP) MSGDTA(&MSGDTA) MSGID(&MSGID)
+             SNDPGMMSG  MSGID(&MSGID) MSGF(QCPFMSG) MSGDTA(&MSGDTA) +
+                          MSGTYPE(*ESCAPE)
+             MONMSG     MSGID(CPF0000 MCH0000)
+
+ EXIT:
+             DLTF       FILE(QTEMP/COLJRNRE0A)
+             MONMSG     MSGID(CPF0000)
+             DLTF       FILE(QTEMP/COLJRNRE0B)
+             MONMSG     MSGID(CPF0000)
+
+             RETURN
+
+             ENDPGM
+
